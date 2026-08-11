@@ -5,7 +5,7 @@
   <value name="lazy_load">yes</value>
   <value name="system_package">no</value>
   <value name="version">1.0</value>
-  <value name="name">AdityaDemo</value>
+  <value name="name">Calculator</value>
   <null name="startup_services"/>
   <null name="shutdown_services"/>
   <null name="replication_services"/>
@@ -16,7 +16,7 @@
   <value name="reloadWithDependentPackage">yes</value>
   <null name="build"/>
   <null name="description"/>
-  <value name="created_date">11-08-2026 19:10:05 MYT</value>
+  <value name="created_date">26-07-2026 13:19:07 MYT</value>
   <null name="extendedProperties"/>
   <value name="target_server_version">12.1.0.0</value>
   <value name="isProjectPackage">false</value>

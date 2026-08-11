@@ -1,0 +1,177 @@
+interface calculator.aditest
+service flow (
+)
+properties {
+    visible: private;
+    reuse: private;
+    stateless: true;
+    cacheResults: false;
+    cacheExpire: 15;
+    prefetch: false;
+    prefetchActivation: 1;
+    allowedHttpMethods: [TRACE, HEAD, DELETE, POST, GET, OPTIONS, PUT, PATCH];
+    maxRetryAttempts: 0;
+    retryInterval: 0;
+    enableAuditing: never;
+    logOn: Error only;
+    includePipeline: never;
+    validateInput: false;
+    validateOutput: false;
+}
+{
+    TRY {
+        SWITCH(operation) {
+            CASE "add" :
+                SEQUENCE {
+                    INVOKE pub.math:addInts {
+                        comment: "Step 1 — Add num1 and num2"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `num1` -> `num1`;
+                            copy `num2` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String intermediate;
+                            }
+                            copy `value` -> `intermediate`;
+                        }
+                    }
+                    INVOKE pub.math:addInts {
+                        comment: "Step 2 — Add intermediate and num3"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `intermediate` -> `num1`;
+                            copy `num3` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String result;
+                            }
+                            copy `value` -> `result`;
+                        }
+                    }
+                }
+            
+            CASE "subtract" :
+                SEQUENCE {
+                    INVOKE pub.math:subtractInts {
+                        comment: "Step 1 — Subtract num2 from num1"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `num1` -> `num1`;
+                            copy `num2` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String intermediate;
+                            }
+                            copy `value` -> `intermediate`;
+                        }
+                    }
+                    INVOKE pub.math:subtractInts {
+                        comment: "Step 2 — Subtract num3 from intermediate"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `intermediate` -> `num1`;
+                            copy `num3` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String result;
+                            }
+                            copy `value` -> `result`;
+                        }
+                    }
+                }
+            
+            CASE "multiply" :
+                SEQUENCE {
+                    INVOKE pub.math:multiplyInts {
+                        comment: "Step 1 — Multiply num1 by num2"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `num1` -> `num1`;
+                            copy `num2` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String intermediate;
+                            }
+                            copy `value` -> `intermediate`;
+                        }
+                    }
+                    INVOKE pub.math:multiplyInts {
+                        comment: "Step 2 — Multiply intermediate by num3"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `intermediate` -> `num1`;
+                            copy `num3` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String result;
+                            }
+                            copy `value` -> `result`;
+                        }
+                    }
+                }
+            
+            CASE "divide" :
+                SEQUENCE {
+                    INVOKE pub.math:divideInts {
+                        comment: "Step 1 — Divide num1 by num2"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `num1` -> `num1`;
+                            copy `num2` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String intermediate;
+                            }
+                            copy `value` -> `intermediate`;
+                        }
+                    }
+                    INVOKE pub.math:divideInts {
+                        comment: "Step 2 — Divide intermediate by num3"
+                        validateInput: false
+                        validateOutput: false
+                        input {
+                            copy `intermediate` -> `num1`;
+                            copy `num3` -> `num2`;
+                        }
+                        output {
+                            mapTarget {
+                                String result;
+                            }
+                            copy `value` -> `result`;
+                        }
+                    }
+                }
+            
+            CASE "$default" :
+                EXIT {
+                    exitFrom: "$flow"
+                    signal: "FAILURE"
+                    failureMessage: "Invalid operation. Use add, subtract, multiply, or divide."
+                }
+            
+        }
+    } CATCH {
+        MAP {
+            comment: "Capture error message from $lastError into output"
+            mapTarget {
+                String errorMessage;
+            }
+            set (variable) `errorMessage` = "%$lastError/errorMessage%";
+        }
+    }
+}
